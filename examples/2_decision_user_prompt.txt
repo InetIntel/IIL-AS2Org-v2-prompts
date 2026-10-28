@@ -1,0 +1,54 @@
+# Context
+      Your goal is to determine the correct ULTIMATE PARENT organizational grouping for the ASNs below using the rule hierarchy in the system prompt.
+
+      # Evidence Per ASN
+      - ASN 64496: Whois Org='Example Telecom Holding AG', AS Name='EXAMPLE-TEL', APNIC_LIR=False, PDB: Example Telecom, Web: example.com, CC: DE, RIR: RIPE. Descr: Example Telecom backbone
+- ASN 64497: Whois Org='ExampleNet Mobile GmbH', AS Name='EXNET-MOBILE', APNIC_LIR=False, Web: example.net, CC: AT, RIR: RIPE
+- ASN 64498: Whois Org='Example Telecom Cloud s.r.o.', AS Name='EXAMPLE-CLOUD', APNIC_LIR=False, CC: CZ, RIR: RIPE
+- ASN 64499: Whois Org='Sample Regional ISP Ltd', AS Name='SAMPLE-ISP', APNIC_LIR=False, PDB: Sample ISP, Web: example.org, CC: GB, RIR: RIPE
+
+      # Web-Search-Derived Insights
+      The following web-search-derived insights may provide evidence about merge/split relationships. 
+      CRITICAL: You must weigh these strictly according to the system rules—specifically trusting high-confidence (>=0.70) Parent links, ignoring "Unknown" categories, and enforcing the Legal Anchor (`whois_org` for non-APNIC LIRs) override when ASN fields conflict:
+      - Group "Example Telecom Holding AG": Members ["Example Telecom Holding AG", "ExampleNet Mobile GmbH", "Example Telecom Cloud s.r.o."]
+  Reason: ExampleNet Mobile and Example Telecom Cloud are wholly owned subsidiaries.
+  Evidence: {'year': 2024, 'claim': 'Annual report lists both as consolidated subsidiaries.', 'source': 'Example Telecom annual report'}
+  Confidence: 0.9
+- Independent/Singletons:
+  * Sample Regional ISP Ltd: Privately held regional ISP. (Conf: 0.8)
+
+      # Previous Month Grouping (stability prior)
+      Last month's published grouping of these ASNs. Each group below was a separate organization last month:
+      - Group 1: [64496, 64497]
+      - Group 2: [64499]
+      ASNs new this month (no previous grouping): [64498]
+      ASNs whose whois_org changed since last month (last month -> now):
+      - ASN 64499: "Sample ISP Ltd" -> "Sample Regional ISP Ltd"
+
+      These rules OVERRIDE rules A-G of the system prompt wherever they conflict:
+      P1. Keep last month's grouping by default. Your output should match it except where P2, P3 or P6 applies.
+      P2. Split ASNs that were in the same group last month ONLY if the evidence positively shows different ultimate parents today (e.g. a whois_org that now names an unrelated company, or web search placing that specific entity independent of / in a different group from the others with confidence >= 0.70 and a reason about that entity). "Unknown", low confidence, missing web results, or merely different whois_org strings (e.g. country subsidiaries of one brand) are NOT reasons to split.
+      P3. Merge ASNs that were in different groups last month ONLY if (a) rule A0 or C applies (same or highly similar whois_org), or (b) a web search group lists that specific entity AND its reason or evidence is about that entity's own ownership. Being listed in a high-confidence group whose reason only concerns other members is NOT enough.
+      For P2 and P3, a Web Search reason that only says the entities share a brand, name or "ecosystem", or are "X entities", is NOT evidence. The reason or evidence must state ownership or control of that entity (acquisition, stake, subsidiary, sale or spin-off); otherwise keep last month's grouping.
+      P4. ASNs new this month: decide with the normal rules; they may join an existing group.
+      P5. Use rule code "P" in merge_evidence for an ASN kept in a group only because of last month's grouping. In reasoning_process, name every change from last month's grouping and the evidence for it.
+      P6. An ASN whose whois_org changed since last month (listed above) may have been sold or transferred, so P1 alone does not keep it. Decide by its NEW whois_org:
+        - If web search places the new whois_org under a different ultimate parent than its group from last month (confidence >= 0.70), move the ASN: put it with this item's ASNs of that ultimate parent (often a separate group last month), or in a group of its own if there are none.
+        - Keep it in last month's group if rule A0 or C ties the new whois_org to that group's whois_orgs, or web search ties it to that group's ultimate parent.
+        - If there is no evidence either way (e.g. a reformatted or renamed legal name with no ownership information), keep last month's grouping.
+        Use rule code "P6" in merge_evidence for these ASNs, and in reasoning_process state for each whether it stayed or moved and why.
+
+      # Task
+      Apply the full rule hierarchy from the system prompt in priority order.
+
+      Important requirements:
+      1. First determine the sibling grouping of all ASNs under their Ultimate Parent (where evidence permits).
+      2. After the grouping is finalized, assign one canonical organization name to each final group.
+      3. Do not let canonical naming change the grouping decision.
+      4. Ensure every input ASN appears in exactly one final group.
+      5. Ensure merge_evidence covers every ASN in every group.
+      6. Any ASN attached only via fallback must be explicitly marked with rule "G".
+      7. You MUST output the `reasoning_process` object FIRST to document your step-by-step logic. Ensure you use the exact keys specified in the system schema (`parent_group_discovery`, `conflict_resolution`, `similarity_and_unknowns`).
+      8. Put all explanations ONLY inside the designated JSON fields (`reasoning_process`, `reasoning`, and `n`).
+
+      Return ONLY the valid JSON object required by the system prompt.

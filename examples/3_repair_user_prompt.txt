@@ -1,0 +1,50 @@
+# Repair Required
+Your previous response has issues that need correction.
+
+## Missing ASNs
+The following ASNs were in the input but missing from your output. Your current task is to classify them.
+
+- AS64498: your previous result misses this ASN.  Evidence: Org='Example Telecom Cloud s.r.o.', AS_Name='EXAMPLE-CLOUD'
+
+## Duplicate ASNs
+The following ASNs appear under two or more groups in your previous response. You should reclassify each to a single correct group.
+
+- AS64497: appears under groups 0, 1. Reclassify to the single correct group.
+
+## Hallucinated ASNs
+The following ASNs in your output do NOT exist in the input. They must be removed.
+
+- AS64500
+
+# Instructions
+Return ONLY a JSON object with corrections for the problematic ASNs listed above. Use the SAME group indices from your previous response.
+
+Schema:
+```
+{
+  "corrections": {
+    "<group_index>": {
+      "<asn>": {
+        "r": "<rule_code>",
+        "s": "<source_codes>",
+        "n": "<short note>"
+      }
+    }
+  },
+  "removals": ["<asn>", ...],
+  "new_groups": [
+    {
+      "name": "New Entity Name",
+      "members": {
+        "<asn>": {"r": "G", "s": "", "n": "..."}
+      }
+    }
+  ]
+}
+```
+
+- `corrections`: for each ASN that needs to be placed or moved, map it to the correct group index with merge_evidence.
+- `removals`: list ASNs to delete (hallucinations). May be empty [].
+- `new_groups`: for missing ASNs that don't fit any existing group, create a new group here. May be empty [].
+
+IMPORTANT: Do NOT output the full decision. Only output the correction JSON.
