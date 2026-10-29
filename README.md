@@ -30,6 +30,14 @@ website, country, RIR, WHOIS description), a summary of the web search result,
 and, from the second month on, the "Previous Month Grouping" section with the
 stability rules P1-P6.
 
+## Excluded SLDs
+
+Before the agents run, work items whose ASNs share a website second-level
+domain (SLD) are merged into one work item. The 33 SLDs of generic hosting,
+CDN, code-hosting and social media platforms in
+[`stop_slds.py`](stop_slds.py) are excluded from this merge, since unrelated
+ASNs share them.
+
 ## Reproducing the examples
 
 Python 3.8+ and no dependencies:
